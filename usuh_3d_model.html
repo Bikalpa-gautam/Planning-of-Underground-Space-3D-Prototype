@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Underground Smart Utility Hub — 3D Model</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0D1B2A;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+canvas{display:block}
+#ui{position:absolute;inset:0;pointer-events:none}
+
+#title-panel{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  text-align:center;pointer-events:none
+}
+#title-panel h1{
+  font-size:20px;font-weight:700;color:#fff;
+  text-shadow:0 0 24px rgba(74,144,217,0.7);letter-spacing:.5px
+}
+#title-panel p{font-size:11px;color:#7EB5E0;margin-top:3px;letter-spacing:2.5px;text-transform:uppercase}
+
+#legend{
+  position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  background:rgba(10,22,38,0.88);border:1px solid rgba(74,144,217,0.25);
+  border-radius:10px;padding:14px 16px;min-width:185px;backdrop-filter:blur(4px)
+}
+#legend h3{color:#4A90D9;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;
+  margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid rgba(74,144,217,0.2)}
+.li{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#CBD5E0;font-size:11.5px}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+#tabs{
+  position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:7px;pointer-events:all
+}
+.tab{
+  background:rgba(10,22,38,0.88);border:1px solid rgba(255,255,255,0.1);
+  border-radius:8px;padding:9px 13px;color:#fff;font-size:11px;
+  cursor:pointer;transition:border-color .2s,background .2s;min-width:164px;
+  backdrop-filter:blur(4px)
+}
+.tab:hover{border-color:rgba(74,144,217,0.5);background:rgba(74,144,217,0.1)}
+.tab.active{border-color:rgba(74,144,217,0.75);background:rgba(74,144,217,0.18)}
+.tab strong{display:block;margin-bottom:2px;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.tab .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tab span{color:rgba(255,255,255,0.45);font-size:10px;line-height:1.35}
+
+#info-panel{
+  position:absolute;bottom:52px;left:50%;transform:translateX(-50%);
+  background:rgba(10,22,38,0.88);border:1px solid rgba(74,144,217,0.25);
+  border-radius:8px;padding:8px 16px;color:#94B8D4;font-size:11px;
+  text-align:center;max-width:420px;line-height:1.6;backdrop-filter:blur(4px)
+}
+#info-panel strong{color:#C8DEEF;font-size:11px}
+
+#hint{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,0.28);font-size:10.5px;letter-spacing:.8px;text-align:center
+}
+
+#loader{
+  position:absolute;inset:0;background:#0D1B2A;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;z-index:100
+}
+#loader p{color:#4A90D9;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-top:14px}
+.spinner{width:36px;height:36px;border:2px solid rgba(74,144,217,0.2);
+  border-top-color:#4A90D9;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="spinner"></div><p>Building 3D model…</p></div>
+
+<div id="ui">
+  <div id="title-panel">
+    <h1>Underground Smart Utility Hub</h1>
+    <p>Group 5 · Interactive 3D System Model · 2025</p>
+  </div>
+
+  <div id="tabs">
+    <div class="tab active" id="tab-all" onclick="setView('all')">
+      <strong><span class="tdot" style="background:#4A90D9"></span>Full System</strong>
+      <span>All subsystems active</span>
+    </div>
+    <div class="tab" id="tab-digital" onclick="setView('digital')">
+      <strong><span class="tdot" style="background:#00CCFF"></span>I · Digital Twin</strong>
+      <span>Sensors &amp; BIM network</span>
+    </div>
+    <div class="tab" id="tab-energy" onclick="setView('energy')">
+      <strong><span class="tdot" style="background:#2AAA98"></span>II · Energy &amp; Water</strong>
+      <span>Heat recovery &amp; stormwater</span>
+    </div>
+    <div class="tab" id="tab-robot" onclick="setView('robot')">
+      <strong><span class="tdot" style="background:#E8A020"></span>III · Robotic Maintenance</strong>
+      <span>Autonomous inspection</span>
+    </div>
+  </div>
+
+  <div id="legend">
+    <h3>Utility Systems</h3>
+    <div class="li"><div class="ld" style="background:#4A90D9"></div>Water supply</div>
+    <div class="li"><div class="ld" style="background:#7EC8E3"></div>Stormwater buffer</div>
+    <div class="li"><div class="ld" style="background:#9B8A74"></div>Sewage / drainage</div>
+    <div class="li"><div class="ld" style="background:#FFD700"></div>HV electrical cables</div>
+    <div class="li"><div class="ld" style="background:#FF6B35"></div>District heating</div>
+    <div class="li"><div class="ld" style="background:#00FF88"></div>Fibre optics</div>
+    <div class="li"><div class="ld" style="background:#00CCFF"></div>Sensor / Digital Twin</div>
+    <div class="li"><div class="ld" style="background:#E8A020"></div>Rail + robot system</div>
+  </div>
+
+  <div id="info-panel"><strong>Full System View</strong> — all six utility services run through a single managed corridor, eliminating repeated excavation</div>
+  <div id="hint">Drag to orbit &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Click tabs to highlight systems</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ─── Setup ────────────────────────────────────────────────────────────────────
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0D1B2A);
+scene.fog = new THREE.FogExp2(0x0D1B2A, 0.018);
+
+const W = window.innerWidth, H = window.innerHeight;
+const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 300);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// ─── Lighting ────────────────────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x3355AA, 0.55));
+
+const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+sun.position.set(25, 40, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 0.5;
+sun.shadow.camera.far = 120;
+sun.shadow.camera.left = -40;
+sun.shadow.camera.right = 40;
+sun.shadow.camera.top = 40;
+sun.shadow.camera.bottom = -40;
+scene.add(sun);
+
+// Tunnel interior point lights
+[-4, -9, -14, -19].forEach(z => {
+  const pl = new THREE.PointLight(0x4A70CC, 0.55, 10);
+  pl.position.set(0, 4, z);
+  scene.add(pl);
+});
+
+// ─── Tunnel Geometry ─────────────────────────────────────────────────────────
+const TL = 24, TW = 9, TH = 5.5;
+const concreteCol = 0x7A8A9A;
+const floorCol = 0x6A7A8A;
+
+function box(w, h, d, col, x, y, z, castS, recvS, opacity) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const params = { color: col };
+  if (opacity !== undefined && opacity < 1) {
+    params.transparent = true;
+    params.opacity = opacity;
+  }
+  const m = new THREE.MeshPhongMaterial(params);
+  const mesh = new THREE.Mesh(g, m);
+  mesh.position.set(x, y, z);
+  if (castS) mesh.castShadow = true;
+  if (recvS) mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Floor
+box(TW, 0.35, TL, floorCol, 0, -0.17, -TL/2, false, true);
+// Left wall (full)
+box(0.38, TH, TL, concreteCol, -TW/2, TH/2, -TL/2, true, true);
+// Right wall back 65% (solid)
+box(0.38, TH, TL * 0.65, concreteCol, TW/2, TH/2, -TL * 0.675, true, true);
+// Right wall front 35% semi-transparent
+box(0.38, TH, TL * 0.35, concreteCol, TW/2, TH/2, -TL * 0.175, false, false, 0.22);
+// Ceiling back 60%
+box(TW, 0.38, TL * 0.6, concreteCol, 0, TH + 0.19, -TL * 0.7, true, true);
+// Ceiling front-left quarter (left half, front 40%)
+box(TW * 0.5, 0.38, TL * 0.4, concreteCol, -TW * 0.25, TH + 0.19, -TL * 0.2, true, true);
+// Back wall
+box(TW, TH, 0.38, 0x5A6A7A, 0, TH/2, -TL, true, true);
+
+// ─── Ground surface ───────────────────────────────────────────────────────────
+const groundGeo = new THREE.PlaneGeometry(90, 90);
+const groundMat = new THREE.MeshPhongMaterial({ color: 0x12202E });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = TH + 0.38;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Road markings
+const roadGeo = new THREE.PlaneGeometry(5, 42);
+const road = new THREE.Mesh(roadGeo, new THREE.MeshPhongMaterial({ color: 0x1A2D3C }));
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, TH + 0.39, -TL/2);
+scene.add(road);
+
+// Road dashes
+for (let z = -2; z >= -TL - 5; z -= 4) {
+  const d = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.15, 1.8),
+    new THREE.MeshPhongMaterial({ color: 0x3A5060 })
+  );
+  d.rotation.x = -Math.PI / 2;
+  d.position.set(0, TH + 0.4, z);
+  scene.add(d);
+}
+
+// City buildings
+function building(x, z, w, d, h) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshPhongMaterial({ color: 0x1A3055 })
+  );
+  m.position.set(x, TH + 0.38 + h/2, z);
+  m.castShadow = true;
+  scene.add(m);
+  // Simple window grid (emissive plane)
+  const wm = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.75, h * 0.7),
+    new THREE.MeshBasicMaterial({ color: 0x1E4A6A, transparent: true, opacity: 0.6 })
+  );
+  wm.position.set(x, TH + 0.38 + h/2, z + d/2 + 0.02);
+  scene.add(wm);
+}
+building(-16, -5, 6, 6, 10);
+building(-22, -12, 5, 5, 14);
+building(-13, -18, 7, 5, 8);
+building( 16, -5, 5, 5, 12);
+building( 21, -12, 4, 6, 9);
+building( 13, -18, 6, 4, 16);
+building(-7,  -24, 5, 5, 11);
+building( 7,  -24, 4, 4, 13);
+
+// Street lamps
+function lamp(x, z) {
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.08, 4, 6),
+    new THREE.MeshPhongMaterial({ color: 0x334455 })
+  );
+  post.position.set(x, TH + 0.38 + 2, z);
+  scene.add(post);
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xFFFFCC })
+  );
+  head.position.set(x, TH + 0.38 + 4.1, z);
+  scene.add(head);
+  const lp = new THREE.PointLight(0xFFFFAA, 0.4, 8);
+  lp.position.copy(head.position);
+  scene.add(lp);
+}
+lamp(-3.5, 2); lamp(3.5, 2); lamp(-3.5, -8); lamp(3.5, -8); lamp(-3.5, -18); lamp(3.5, -18);
+
+// Manhole cover
+const mh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.55, 0.55, 0.06, 16),
+  new THREE.MeshPhongMaterial({ color: 0x445566, shininess: 40 })
+);
+mh.position.set(0.5, TH + 0.42, -3);
+scene.add(mh);
+
+// ─── Pipe helper ─────────────────────────────────────────────────────────────
+const pipes = [];
+function pipe(radius, color, x, y, length, emissiveHex, startZ) {
+  const geo = new THREE.CylinderGeometry(radius, radius, length, 20);
+  const mat = new THREE.MeshPhongMaterial({
+    color, emissive: emissiveHex || 0x000000,
+    emissiveIntensity: 0.18, shininess: 70
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = Math.PI / 2;
+  mesh.position.set(x, y, startZ !== undefined ? startZ - length/2 : -length/2);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  pipes.push(mesh);
+  return mesh;
+}
+
+function pipeEnd(radius, color, x, y, z) {
+  const g = new THREE.CylinderGeometry(radius, radius, 0.05, 20);
+  const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color }));
+  m.position.set(x, y, z);
+  scene.add(m);
+}
+
+// ─── Left wall utilities ──────────────────────────────────────────────────────
+const waterPipe  = pipe(0.22, 0x4A90D9, -3.6, 1.4, TL, 0x1A4488);
+const stormPipe  = pipe(0.30, 0x7EC8E3, -3.6, 2.6, TL, 0x1A3A55);
+const sewagePipe = pipe(0.35, 0x9B8A74, -3.6, 4.0, TL, 0x221100);
+// End caps
+[waterPipe, stormPipe, sewagePipe].forEach(p => {
+  pipeEnd(p.geometry.parameters.radiusTop, p.material.color.getHex(), p.position.x, p.position.y, 0.1);
+});
+
+// Pipe brackets
+function brackets(x, y) {
+  for (let z = -1.5; z >= -TL + 1; z -= 3.5) {
+    const b = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.1, 0.12),
+      new THREE.MeshPhongMaterial({ color: 0x445566 })
+    );
+    b.position.set(x + 0.38, y, z);
+    scene.add(b);
+  }
+}
+brackets(-3.6, 1.4); brackets(-3.6, 2.6); brackets(-3.6, 4.0);
+
+// ─── Right wall utilities ─────────────────────────────────────────────────────
+const hvCable1   = pipe(0.16, 0xFFD700, 3.6, 1.2, TL, 0x442200);
+const hvCable2   = pipe(0.16, 0xFFD700, 3.6, 2.2, TL, 0x442200);
+const heatPipe   = pipe(0.26, 0xFF6B35, 3.0, 3.3, TL, 0x441100);
+const fiberCable = pipe(0.07, 0x00FF88, 3.6, 4.2, TL, 0x003322);
+[hvCable1, hvCable2, heatPipe, fiberCable].forEach(p => {
+  pipeEnd(p.geometry.parameters.radiusTop, p.material.color.getHex(), p.position.x, p.position.y, 0.1);
+});
+brackets(3.6, 1.2); brackets(3.6, 2.2); brackets(3.0, 3.3); brackets(3.6, 4.2);
+
+// Cross-section ring markers (back wall)
+function csRing(x, y, color, r) {
+  const geo = new THREE.TorusGeometry(r, 0.04, 8, 24);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color }));
+  m.position.set(x, y, -TL + 0.3);
+  scene.add(m);
+}
+csRing(-3.6, 1.4, 0x4A90D9, 0.26); csRing(-3.6, 2.6, 0x7EC8E3, 0.34); csRing(-3.6, 4.0, 0x9B8A74, 0.39);
+csRing(3.6, 1.2, 0xFFD700, 0.20); csRing(3.6, 2.2, 0xFFD700, 0.20);
+csRing(3.0, 3.3, 0xFF6B35, 0.30); csRing(3.6, 4.2, 0x00FF88, 0.11);
+
+// ─── HV heat glow halos ───────────────────────────────────────────────────────
+const hvGlows = [];
+for (let z = -2; z >= -TL + 2; z -= 3) {
+  const g = new THREE.Mesh(
+    new THREE.SphereGeometry(0.45, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xFF7700, transparent: true, opacity: 0.07 })
+  );
+  g.position.set(3.3, 1.7, z);
+  scene.add(g);
+  hvGlows.push(g);
+}
+
+// ─── Rail tracks ──────────────────────────────────────────────────────────────
+[-1.05, 1.05].forEach(x => {
+  const rail = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.09, TL),
+    new THREE.MeshPhongMaterial({ color: 0xBBCCCC, shininess: 100 })
+  );
+  rail.position.set(x, 0.08, -TL/2);
+  rail.castShadow = true;
+  scene.add(rail);
+});
+// Sleepers
+for (let z = -0.5; z >= -TL + 1; z -= 1.8) {
+  const sl = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.06, 0.16),
+    new THREE.MeshPhongMaterial({ color: 0xE8A020 })
+  );
+  sl.position.set(0, 0.04, z);
+  scene.add(sl);
+}
+
+// ─── Robot ────────────────────────────────────────────────────────────────────
+const robotGroup = new THREE.Group();
+
+// Main body
+const bodyMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1.9, 0.65, 1.05),
+  new THREE.MeshPhongMaterial({ color: 0xAABBCC, shininess: 80 })
+);
+bodyMesh.position.y = 0.5; bodyMesh.castShadow = true;
+robotGroup.add(bodyMesh);
+
+// Top sensor dome
+const domeMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.28, 16, 8, 0, Math.PI*2, 0, Math.PI/2),
+  new THREE.MeshPhongMaterial({ color: 0x00CCFF, transparent: true, opacity: 0.72, shininess: 120 })
+);
+domeMesh.position.y = 0.85;
+robotGroup.add(domeMesh);
+
+// Dome base ring
+// Dome base ring  ← REPLACE THIS BLOCK
+const domeRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.29, 0.04, 8, 20),
+  new THREE.MeshPhongMaterial({ color: 0x445566 })
+);
+domeRing.position.set(0, 0.85, 0);
+robotGroup.add(domeRing);
+
+// Wheels (4)
+[[-0.88,0.2,0.38],[0.88,0.2,0.38],[-0.88,0.2,-0.38],[0.88,0.2,-0.38]].forEach(([x,y,z]) => {
+  const w = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18,0.18,0.11,14),
+    new THREE.MeshPhongMaterial({ color: 0x333344, shininess: 40 })
+  );
+  w.position.set(x,y,z); w.rotation.z = Math.PI/2; w.castShadow = true;
+  robotGroup.add(w);
+  // Wheel axle stub
+  const ax = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04,0.04,0.5,8),
+    new THREE.MeshPhongMaterial({ color: 0x556677 })
+  );
+  ax.position.set(x<0?x+0.25:x-0.25, y, z); ax.rotation.z = Math.PI/2;
+  robotGroup.add(ax);
+});
+
+// Scanning arm
+const armMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.04,0.04,0.65,8),
+  new THREE.MeshPhongMaterial({ color: 0x667788 })
+);
+armMesh.position.set(0.55, 0.12, 0.32);
+robotGroup.add(armMesh);
+
+// Laser scanner head at arm tip
+const scanHead = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.07,0.07,0.12,10),
+  new THREE.MeshPhongMaterial({ color: 0x223344 })
+);
+scanHead.position.set(0.55, -0.28, 0.32);
+robotGroup.add(scanHead);
+
+// Laser beam (thin cone pointing down)
+const laserBeam = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.008, 0.055, 0.9, 8),
+  new THREE.MeshBasicMaterial({ color: 0xFF2222, transparent: true, opacity: 0.7 })
+);
+laserBeam.position.set(0.55, -0.8, 0.32);
+robotGroup.add(laserBeam);
+
+// Front camera eyes
+[[-0.3, 0.55, 0.54],[0.3, 0.55, 0.54]].forEach(([x,y,z]) => {
+  const eye = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.045, 0.07, 10),
+    new THREE.MeshPhongMaterial({ color: 0x111111, shininess: 200 })
+  );
+  eye.rotation.x = Math.PI/2; eye.position.set(x,y,z);
+  robotGroup.add(eye);
+  const lens = new THREE.Mesh(
+    new THREE.CircleGeometry(0.038, 10),
+    new THREE.MeshBasicMaterial({ color: 0x00AAFF })
+  );
+  lens.position.set(x,y,z+0.04);
+  robotGroup.add(lens);
+});
+
+// Thermal sensor dome on back
+const thermalDome = new THREE.Mesh(
+  new THREE.SphereGeometry(0.12,10,8,0,Math.PI*2,0,Math.PI/2),
+  new THREE.MeshPhongMaterial({ color: 0xFF8800, transparent: true, opacity: 0.7 })
+);
+thermalDome.rotation.x = Math.PI; thermalDome.position.set(-0.2, 0.88, -0.52);
+robotGroup.add(thermalDome);
+
+// Robot light
+const rLight = new THREE.PointLight(0x00AAFF, 0.5, 5);
+rLight.position.set(0, 0.9, 0.7);
+robotGroup.add(rLight);
+
+robotGroup.position.set(0, 0, -6);
+scene.add(robotGroup);
+
+// ─── Sensor nodes ─────────────────────────────────────────────────────────────
+const sensorMeshes = [], sensorLights = [];
+const sZvals = [-2,-5,-8,-12,-16,-20];
+const sXvals = [-2.5, 0, 2.5];
+
+sZvals.forEach(sz => sXvals.forEach(sx => {
+  const sg = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 14, 10),
+    new THREE.MeshPhongMaterial({ color: 0x00CCFF, emissive: 0x003355, emissiveIntensity: 0.6, shininess: 120 })
+  );
+  sg.position.set(sx, TH - 0.2, sz);
+  scene.add(sg);
+  sensorMeshes.push(sg);
+
+  const sl = new THREE.PointLight(0x00CCFF, 0.3, 3.5);
+  sl.position.set(sx, TH - 0.25, sz);
+  scene.add(sl);
+  sensorLights.push(sl);
+
+  // Sensor mount bracket
+  const mount = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.18, 0.12),
+    new THREE.MeshPhongMaterial({ color: 0x334455 })
+  );
+  mount.position.set(sx, TH + 0.09, sz);
+  scene.add(mount);
+}));
+
+// Wall sensors
+[[-4.38, 2.5,-4],[-4.38,2.5,-12],[4.38,2.5,-4],[4.38,2.5,-12]].forEach(([x,y,z]) => {
+  const sg = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11,12,8),
+    new THREE.MeshPhongMaterial({ color: 0x00CCFF, emissive:0x003355, emissiveIntensity:0.55 })
+  );
+  sg.position.set(x,y,z); scene.add(sg); sensorMeshes.push(sg);
+  const sl = new THREE.PointLight(0x00CCFF, 0.2, 2.5);
+  sl.position.set(x,y,z); scene.add(sl); sensorLights.push(sl);
+});
+
+// ─── Digital Twin network lines ───────────────────────────────────────────────
+const dtLineMat = new THREE.LineBasicMaterial({ color: 0x0088CC, transparent: true, opacity: 0.25 });
+for (let zi = 0; zi < sZvals.length; zi++) {
+  for (let xi = 0; xi < sXvals.length; xi++) {
+    if (zi < sZvals.length-1) {
+      const pts = [new THREE.Vector3(sXvals[xi], TH-0.2, sZvals[zi]), new THREE.Vector3(sXvals[xi], TH-0.2, sZvals[zi+1])];
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), dtLineMat));
+    }
+    if (xi < sXvals.length-1) {
+      const pts = [new THREE.Vector3(sXvals[xi], TH-0.2, sZvals[zi]), new THREE.Vector3(sXvals[xi+1], TH-0.2, sZvals[zi])];
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), dtLineMat));
+    }
+  }
+}
+// Drop lines from sensors to BIM hub (center at mid-height)
+sZvals.forEach((sz, si) => {
+  if (si % 2 === 0) {
+    const pts = [new THREE.Vector3(0, TH-0.2, sz), new THREE.Vector3(0, 2.5, sz)];
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0x0066AA, transparent:true, opacity:0.15 })));
+  }
+});
+
+// ─── Stormwater buffer chamber ────────────────────────────────────────────────
+const bufferMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(2.8, 2.8, 5.5),
+  new THREE.MeshPhongMaterial({ color: 0x4A90D9, transparent: true, opacity: 0.3, shininess: 100 })
+);
+bufferMesh.position.set(-7.2, 1.4, -10);
+scene.add(bufferMesh);
+
+const bufferEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(bufferMesh.geometry),
+  new THREE.LineBasicMaterial({ color: 0x4A90D9, transparent: true, opacity: 0.6 })
+);
+bufferEdges.position.copy(bufferMesh.position);
+scene.add(bufferEdges);
+
+// Water level inside buffer
+const waterSurface = new THREE.Mesh(
+  new THREE.BoxGeometry(2.6, 0.05, 5.3),
+  new THREE.MeshPhongMaterial({ color: 0x7EC8E3, transparent: true, opacity: 0.7 })
+);
+waterSurface.position.set(-7.2, 0.8, -10);
+scene.add(waterSurface);
+
+// Connection pipe from left wall to buffer
+const connPipe = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.28,0.28,2.8,12),
+  new THREE.MeshPhongMaterial({ color: 0x7EC8E3 })
+);
+connPipe.rotation.z = Math.PI/2;
+connPipe.position.set(-5.9, 1.5, -10);
+scene.add(connPipe);
+
+// ─── Heat recovery arrows (rising from HV cables toward district heating) ─────
+const heatArrows = [];
+for (let z = -3; z >= -TL+3; z -= 4) {
+  for (let i = 0; i < 2; i++) {
+    const a = new THREE.Mesh(
+      new THREE.ConeGeometry(0.07, 0.22, 6),
+      new THREE.MeshBasicMaterial({ color: 0xFF8800, transparent: true, opacity: 0.6 })
+    );
+    a.position.set(3.2 + i * 0.3, 1.2 + i * 0.2, z);
+    a.userData = { baseY: 1.2 + i * 0.2, speed: 0.004 + Math.random() * 0.003, offset: Math.random() * Math.PI * 2 };
+    scene.add(a);
+    heatArrows.push(a);
+  }
+}
+
+// ─── Data flow particles (digital twin) ──────────────────────────────────────
+const DPC = 100;
+const dpGeo = new THREE.BufferGeometry();
+const dpPos = new Float32Array(DPC * 3);
+const dpData = [];
+for (let i = 0; i < DPC; i++) {
+  const row = i % 3;
+  const t = Math.random();
+  dpPos[i*3]   = sXvals[row] + (Math.random()-0.5) * 0.2;
+  dpPos[i*3+1] = TH - 0.1;
+  dpPos[i*3+2] = -1 + t * (-TL+2);
+  dpData.push({ t, speed: 0.003 + Math.random() * 0.004, row });
+}
+dpGeo.setAttribute('position', new THREE.BufferAttribute(dpPos, 3));
+const dpMesh = new THREE.Points(dpGeo, new THREE.PointsMaterial({ color: 0x00CCFF, size: 0.13, transparent: true, opacity: 0.9 }));
+scene.add(dpMesh);
+
+// Pipe flow particles (water pipe)
+const WPC = 40;
+const wpGeo = new THREE.BufferGeometry();
+const wpPos = new Float32Array(WPC * 3);
+const wpData = [];
+for (let i = 0; i < WPC; i++) {
+  const t = Math.random();
+  wpPos[i*3] = -3.6 + (Math.random()-0.5)*0.12;
+  wpPos[i*3+1] = 1.4 + (Math.random()-0.5)*0.12;
+  wpPos[i*3+2] = -0.5 + t * (-TL+1);
+  wpData.push({ t, speed: 0.008 + Math.random() * 0.006 });
+}
+wpGeo.setAttribute('position', new THREE.BufferAttribute(wpPos, 3));
+const wpMesh = new THREE.Points(wpGeo, new THREE.PointsMaterial({ color: 0x88DDFF, size: 0.09, transparent: true, opacity: 0.7 }));
+scene.add(wpMesh);
+
+// Heat particles (rising from HV cable area)
+const HPC = 50;
+const hpGeo = new THREE.BufferGeometry();
+const hpPos = new Float32Array(HPC * 3);
+const hpData = [];
+for (let i = 0; i < HPC; i++) {
+  hpPos[i*3]   = 2.8 + Math.random() * 0.9;
+  hpPos[i*3+1] = 1.0 + Math.random() * 1.5;
+  hpPos[i*3+2] = -0.5 - Math.random() * (TL-1);
+  hpData.push({ speed: 0.006 + Math.random() * 0.007, xDrift: (Math.random()-0.5)*0.002 });
+}
+hpGeo.setAttribute('position', new THREE.BufferAttribute(hpPos, 3));
+const hpMesh = new THREE.Points(hpGeo, new THREE.PointsMaterial({ color: 0xFF8800, size: 0.11, transparent: true, opacity: 0.65 }));
+scene.add(hpMesh);
+
+// ─── Camera orbit ─────────────────────────────────────────────────────────────
+const target = new THREE.Vector3(0, 2.5, -9);
+let sph = { theta: 0.72, phi: 0.92, r: 30 };
+let isDragging = false, prevMouse = {x:0, y:0};
+
+camera.position.set(
+  target.x + sph.r * Math.sin(sph.phi) * Math.sin(sph.theta),
+  target.y + sph.r * Math.cos(sph.phi),
+  target.z + sph.r * Math.sin(sph.phi) * Math.cos(sph.theta)
+);
+camera.lookAt(target);
+
+renderer.domElement.addEventListener('mousedown', e => { isDragging=true; prevMouse={x:e.clientX,y:e.clientY}; });
+window.addEventListener('mouseup', () => { isDragging=false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevMouse.x, dy = e.clientY - prevMouse.y;
+  sph.theta -= dx * 0.005;
+  sph.phi = Math.max(0.18, Math.min(1.55, sph.phi + dy * 0.004));
+  prevMouse = {x:e.clientX, y:e.clientY};
+});
+renderer.domElement.addEventListener('wheel', e => {
+  sph.r = Math.max(10, Math.min(60, sph.r + e.deltaY * 0.05));
+  e.preventDefault();
+}, { passive:false });
+
+// Touch
+let prevTD = 0;
+renderer.domElement.addEventListener('touchstart', e => {
+  if (e.touches.length===1) { isDragging=true; prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY}; }
+  else if (e.touches.length===2) prevTD = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+}, {passive:false});
+renderer.domElement.addEventListener('touchmove', e => {
+  if (e.touches.length===1 && isDragging) {
+    const dx=e.touches[0].clientX-prevMouse.x, dy=e.touches[0].clientY-prevMouse.y;
+    sph.theta-=dx*0.005; sph.phi=Math.max(0.18,Math.min(1.55,sph.phi+dy*0.004));
+    prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  } else if (e.touches.length===2) {
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    sph.r=Math.max(10,Math.min(60,sph.r-(d-prevTD)*0.05)); prevTD=d;
+  }
+  e.preventDefault();
+}, {passive:false});
+renderer.domElement.addEventListener('touchend', ()=>{ isDragging=false; });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ─── View mode ────────────────────────────────────────────────────────────────
+let currentView = 'all';
+const infos = {
+  all:     '<strong>Full System View</strong> — all six utility services run through a single managed corridor, eliminating repeated excavation',
+  digital: '<strong>Pillar I · Digital Twin</strong> — sensors monitor leaks, heat loss, cable loads &amp; structural deformation in real time; data feeds the BIM model',
+  energy:  '<strong>Pillar II · Energy &amp; Water</strong> — HV cable heat recovered for district heating; stormwater buffered in lateral chambers to reduce peak runoff',
+  robot:   '<strong>Pillar III · Robotic Maintenance</strong> — rail-mounted robot with cameras, thermal, acoustic &amp; LiDAR sensors performs scheduled &amp; anomaly-triggered inspections'
+};
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + v).classList.add('active');
+  document.getElementById('info-panel').innerHTML = infos[v];
+
+  const allP = [waterPipe, stormPipe, sewagePipe, hvCable1, hvCable2, heatPipe, fiberCable];
+
+  function highlight(meshes, full) {
+    meshes.forEach(m => {
+      if (m.material) {
+        m.material.emissiveIntensity = full ? 0.4 : 0.04;
+      }
+    });
+  }
+
+  if (v === 'all') {
+    allP.forEach(p => { p.material.emissiveIntensity = 0.18; });
+    sensorMeshes.forEach(s => { s.material.emissiveIntensity = 0.6; });
+    dpMesh.material.opacity = 0.9;
+    hpMesh.material.opacity = 0.65;
+    bufferMesh.material.opacity = 0.3;
+    waterSurface.material.opacity = 0.7;
+    wpMesh.material.opacity = 0.7;
+  } else if (v === 'digital') {
+    allP.forEach(p => { p.material.emissiveIntensity = 0.03; });
+    sensorMeshes.forEach(s => { s.material.emissiveIntensity = 1.2; });
+    dpMesh.material.opacity = 1.0;
+    hpMesh.material.opacity = 0.05;
+    bufferMesh.material.opacity = 0.08;
+    waterSurface.material.opacity = 0.1;
+    wpMesh.material.opacity = 0.05;
+  } else if (v === 'energy') {
+    allP.forEach(p => { p.material.emissiveIntensity = 0.03; });
+    [hvCable1, hvCable2, heatPipe].forEach(p => { p.material.emissiveIntensity = 0.55; });
+    stormPipe.material.emissiveIntensity = 0.45;
+    sensorMeshes.forEach(s => { s.material.emissiveIntensity = 0.08; });
+    dpMesh.material.opacity = 0.08;
+    hpMesh.material.opacity = 1.0;
+    bufferMesh.material.opacity = 0.55;
+    waterSurface.material.opacity = 0.9;
+    wpMesh.material.opacity = 0.2;
+  } else if (v === 'robot') {
+    allP.forEach(p => { p.material.emissiveIntensity = 0.03; });
+    sensorMeshes.forEach(s => { s.material.emissiveIntensity = 0.12; });
+    dpMesh.material.opacity = 0.08;
+    hpMesh.material.opacity = 0.08;
+    bufferMesh.material.opacity = 0.08;
+    waterSurface.material.opacity = 0.08;
+    wpMesh.material.opacity = 0.08;
+  }
+}
+window.setView = setView;
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+let t = 0, robotZ = -5, robotDir = 1;
+
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.016;
+
+  // Camera
+  camera.position.set(
+    target.x + sph.r * Math.sin(sph.phi) * Math.sin(sph.theta),
+    target.y + sph.r * Math.cos(sph.phi),
+    target.z + sph.r * Math.sin(sph.phi) * Math.cos(sph.theta)
+  );
+  camera.lookAt(target);
+
+  // Robot movement
+  robotZ += 0.028 * robotDir;
+  if (robotZ > -1) { robotDir = -1; }
+  if (robotZ < -TL + 2.5) { robotDir = 1; }
+  robotGroup.position.z = robotZ;
+  robotGroup.rotation.y = robotDir > 0 ? 0 : Math.PI;
+
+  // Laser rotation
+  laserBeam.rotation.y = t * 1.8;
+
+  // Robot dome pulse
+  domeMesh.material.emissiveIntensity = 0.2 + 0.15 * Math.sin(t * 3);
+  rLight.intensity = (currentView === 'robot' ? 0.8 : 0.4) + 0.2 * Math.sin(t * 3);
+
+  // Sensor pulse
+  const sBase = currentView === 'digital' ? 1.2 : currentView === 'all' ? 0.6 : 0.12;
+  sensorMeshes.forEach((s, i) => {
+    s.material.emissiveIntensity = sBase * (0.7 + 0.3 * Math.sin(t * 2 + i * 0.45));
+  });
+  sensorLights.forEach((sl, i) => {
+    sl.intensity = (currentView === 'digital' ? 0.55 : 0.28) * (0.7 + 0.3 * Math.sin(t * 2 + i * 0.45));
+  });
+
+  // HV glow pulse
+  const hvBase = currentView === 'energy' ? 0.14 : 0.05;
+  hvGlows.forEach((g, i) => { g.material.opacity = hvBase * (0.6 + 0.4 * Math.sin(t * 1.5 + i * 0.3)); });
+
+  // Data flow particles (ceiling BIM network)
+  const dpAttr = dpGeo.attributes.position;
+  dpData.forEach((d, i) => {
+    d.t += d.speed;
+    if (d.t > 1) d.t = 0;
+    dpAttr.setZ(i, -0.5 + d.t * (-TL + 1));
+  });
+  dpAttr.needsUpdate = true;
+
+  // Water particles
+  const wpAttr = wpGeo.attributes.position;
+  wpData.forEach((d, i) => {
+    d.t += d.speed;
+    if (d.t > 1) d.t = 0;
+    wpAttr.setZ(i, -0.3 + d.t * (-TL + 0.5));
+  });
+  wpAttr.needsUpdate = true;
+
+  // Heat particles rising
+  const hpAttr = hpGeo.attributes.position;
+  hpData.forEach((d, i) => {
+    let y = hpAttr.getY(i);
+    y += d.speed;
+    if (y > TH - 0.3) {
+      y = 1.0 + Math.random() * 0.5;
+      hpAttr.setX(i, 2.8 + Math.random() * 0.9);
+      hpAttr.setZ(i, -0.5 - Math.random() * (TL - 1));
+    }
+    hpAttr.setX(i, hpAttr.getX(i) + d.xDrift);
+    hpAttr.setY(i, y);
+  });
+  hpAttr.needsUpdate = true;
+
+  // Heat arrows floating up
+  heatArrows.forEach(a => {
+    a.position.y = a.userData.baseY + 0.6 + 0.35 * Math.sin(t * 1.2 + a.userData.offset);
+    a.material.opacity = (currentView === 'energy' ? 0.8 : 0.5) * (0.5 + 0.5 * Math.sin(t + a.userData.offset));
+  });
+
+  // Buffer water ripple
+  waterSurface.position.y = 0.78 + 0.02 * Math.sin(t * 0.7);
+
+  renderer.render(scene, camera);
+}
+
+// Hide loader and start
+document.getElementById('loader').style.display = 'none';
+animate();
+</script>
+</body>
+</html>
